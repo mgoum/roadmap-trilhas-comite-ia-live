@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04_roadmap — Cronograma & Investimento</title>
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --neon: #f2ff00;
+    --gray-line: #E5E5E5;
+    --gray-text: #9CA3AF;
+  }
+  html { background: #ffffff; }
+  body { margin: 0; background: #ffffff; overflow-x: hidden; padding-top: 58px; }
+  #stage {
+    width: 1920px; height: 1080px;
+    background: #ffffff;
+    position: relative;
+    transform-origin: top left;
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .serif { font-family: "Times New Roman", Times, serif; }
+
+  .corner-header {
+    position: absolute; top: 44px; right: 80px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 26px; white-space: nowrap;
+  }
+  .corner-logo {
+    position: absolute; left: 80px; bottom: 40px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 44px; line-height: 1;
+  }
+
+  .secnum {
+    position: absolute; top: 24px; left: 80px;
+    display: flex; align-items: baseline;
+  }
+  .secnum .big {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 200px; line-height: 0.9;
+    color: var(--neon);
+    letter-spacing: -0.02em;
+  }
+  .secnum .suffix {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 48px; margin-left: 6px;
+  }
+  .secnum .sufcol { display: inline-flex; flex-direction: column; }
+  .secnum .subsuf {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 22px; color: #6b6b6b;
+    margin-left: 10px; margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  /* timeline */
+  .tl-wrap { position: absolute; top: 238px; left: 80px; right: 80px; }
+  .timeline {
+    display: grid;
+    grid-template-columns: 250px repeat(7, 1fr);
+    column-gap: 8px;
+    row-gap: 10px;
+  }
+
+  /* phase band */
+  .phase {
+    font-size: 13px; letter-spacing: 0.14em; font-weight: 500;
+    text-align: center;
+    padding: 7px 4px 9px;
+    border-top: 1px solid var(--ink);
+    color: #555555;
+    white-space: nowrap;
+  }
+  .phase.p1 { grid-column: 2; border-top-color: var(--gray-line); color: var(--gray-text); }
+  .phase.p2 { grid-column: 3 / 5; }
+  .phase.p3 { grid-column: 5 / 9; background: var(--neon); border-top-color: var(--ink); color: var(--ink); }
+  .phase-spacer { grid-column: 1; border: none; }
+
+  .mh {
+    text-align: center;
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 23px;
+    padding: 2px 0 8px;
+  }
+
+  .rowlabel {
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    padding-right: 16px;
+  }
+  .rowlabel .rname {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 26px;
+  }
+  .rowlabel .rtier {
+    font-size: 13px; letter-spacing: 0.08em; color: var(--gray-text);
+  }
+
+  .cell {
+    min-height: 72px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    font-size: 15px; line-height: 1.35;
+    padding: 8px 10px;
+    box-sizing: border-box;
+  }
+  .cell.approve {
+    grid-row: span 3;
+    background: #f2f2f2;
+    color: #555555;
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 19px;
+    padding: 16px 10px;
+  }
+  .cell.prep { border: 1px solid var(--ink); color: var(--ink); }
+  .cell.start { background: var(--ink); color: #ffffff; }
+  .cell.run { background: #f2f2f2; color: #444444; }
+  .cell.idle {
+    color: #c9c9c9;
+    border-top: 1px solid var(--gray-line);
+    border-bottom: 1px solid var(--gray-line);
+  }
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+  .span4 { grid-column: span 4; }
+
+  /* desembolso mês a mês */
+  .cf-wrap { position: absolute; top: 560px; left: 80px; right: 80px; }
+  .cashflow {
+    display: grid;
+    grid-template-columns: 250px repeat(7, 1fr);
+    column-gap: 8px;
+    row-gap: 6px;
+  }
+  .cashflow .cf-head {
+    grid-column: 1 / -1;
+    font-size: 13px; letter-spacing: 0.16em; font-weight: 500;
+    border-top: 1px solid var(--ink);
+    padding-top: 10px;
+    margin-bottom: 2px;
+  }
+  .cashflow .cf-label {
+    font-size: 12px; letter-spacing: 0.14em; font-weight: 500;
+    color: #555555;
+    display: flex; align-items: center;
+  }
+  .cashflow .cf-cell {
+    text-align: center;
+    font-size: 14px; line-height: 1.3;
+    padding: 7px 4px;
+    border-top: 1px solid var(--gray-line);
+    color: #444444;
+    white-space: nowrap;
+  }
+  .cashflow .cf-cell.none { color: #c9c9c9; }
+  .cashflow .cf-cell.hot { background: var(--neon); color: var(--ink); font-weight: 600; border-top-color: var(--ink); }
+  .cashflow .cf-cell.pay { font-weight: 600; color: var(--ink); }
+  .cashflow .cf-cont {
+    grid-column: 2 / -1;
+    text-align: right;
+    font-size: 13px; color: #555555;
+    padding-top: 2px;
+  }
+  .cashflow .cf-cont strong { font-weight: 600; color: var(--ink); }
+
+  /* totais */
+  .totais {
+    position: absolute; left: 80px; right: 80px; bottom: 244px;
+    display: grid; grid-template-columns: 0.7fr 1.0fr 1.7fr; gap: 56px;
+    align-items: end;
+  }
+  .tot { border-top: 1px solid var(--ink); padding-top: 16px; }
+  .tot .tlabel {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 20px; color: #6b6b6b;
+    margin-bottom: 8px;
+  }
+  .tot .tcalc { font-size: 16px; color: #555555; margin-bottom: 8px; }
+  .tot .tval {
+    display: inline-block;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 34px; line-height: 1.15;
+    white-space: nowrap;
+  }
+  .tot .tval.neon { background: var(--neon); padding: 3px 12px; }
+  .tot .tval.dash { color: var(--gray-text); }
+  .tot .tsub { font-size: 15px; color: #6b6b6b; margin-top: 7px; }
+  .proj-pair { display: flex; gap: 40px; align-items: baseline; flex-wrap: nowrap; }
+  .proj-pair .alt {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 34px; color: var(--ink);
+    white-space: nowrap;
+    line-height: 1.15;
+  }
+
+  .cash2026 {
+    position: absolute; left: 80px; right: 80px; bottom: 204px;
+    max-width: 1420px;
+    font-size: 15px; line-height: 1.4; color: #444444;
+  }
+  .cash2026 strong { font-weight: 600; color: var(--ink); }
+  .cash2026 .lbl {
+    font-size: 12px; letter-spacing: 0.14em; font-weight: 500;
+    color: #555555; margin-right: 10px;
+  }
+
+  .footnote {
+    position: absolute; left: 80px; right: 80px; bottom: 104px;
+    border-top: 1px solid var(--gray-line); padding-top: 13px;
+    font-size: 15px; line-height: 1.65; color: var(--gray-text);
+    max-width: 1420px;
+  }
+
+  /* ===== MOBILE — reflui; timeline e desembolso rolam na horizontal ===== */
+  @media (max-width: 880px) {
+    html, body { height: auto; overflow-x: hidden; overflow-y: auto; background: #fff; }
+    #stage {
+      position: static !important;
+      width: 100% !important; height: auto !important;
+      transform: none !important;
+      padding: 28px 20px 48px; box-sizing: border-box;
+    }
+    .corner-header { position: static; text-align: right; font-size: 15px; }
+    .corner-logo { position: static; margin-top: 40px; font-size: 36px; }
+    .secnum { position: static; margin-bottom: 10px; }
+    .secnum .big { font-size: 92px; }
+    .secnum .suffix { font-size: 28px; }
+    .secnum .subsuf { font-size: 15px; margin-left: 4px; }
+
+    .tl-wrap, .cf-wrap {
+      position: static; left: auto; right: auto; top: auto;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      margin: 0 0 30px;
+    }
+    .tl-wrap::before, .cf-wrap::before {
+      display: block; font-size: 12px; letter-spacing: 0.08em;
+      color: var(--gray-text); margin-bottom: 8px;
+    }
+    .tl-wrap::before { content: "\2192 deslize para ver o cronograma completo"; }
+    .cf-wrap::before { content: "\2192 deslize para ver o desembolso completo"; }
+    .timeline, .cashflow { min-width: 660px; }
+
+    .totais {
+      position: static; left: auto; right: auto; bottom: auto;
+      grid-template-columns: 1fr; gap: 28px; align-items: start; margin-bottom: 24px;
+    }
+    .tot .tval { font-size: 30px; }
+    .proj-pair { flex-wrap: wrap; gap: 22px; }
+
+    .cash2026 {
+      position: static; left: auto; right: auto; bottom: auto;
+      max-width: none; margin: 0 0 22px;
+    }
+    .footnote {
+      position: static; left: auto; right: auto; bottom: auto;
+      max-width: none;
+    }
+  }
+
+  /* ===== BARRA DE NAVEGACAO FIXA (mesmo espirito do index) ===== */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 15px clamp(20px, 4vw, 48px);
+    background: #ffffff; border-bottom: 1px solid var(--gray-line);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .topnav a { text-decoration: none; color: var(--ink); }
+  .tn-brand {
+    font-family: "Times New Roman", Times, serif;
+    font-size: clamp(18px, 2.1vw, 24px); white-space: nowrap;
+  }
+  .tn-links { display: flex; align-items: baseline; gap: clamp(12px, 1.6vw, 20px); }
+  .tn-links a {
+    font-family: "Times New Roman", Times, serif; font-style: italic;
+    font-size: clamp(16px, 2vw, 19px); color: var(--ink);
+    transition: background .15s ease;
+  }
+  .tn-links a:hover { background: var(--neon); }
+  .tn-links a.current { background: var(--neon); padding: 0 8px; }
+  .tn-arrow { font-size: 22px; line-height: 1; }
+  .tn-arrow.disabled { color: var(--gray-line); pointer-events: none; }
+  @media (max-width: 880px) {
+    .topnav { padding: 11px 18px; }
+    body { padding-top: 52px; }
+  }
+</style>
+</head>
+<body>
+<header class="topnav">
+  <a class="tn-brand" href="index.html">ℓiⱴε the agency</a>
+  <nav class="tn-links">
+    <a href="01-jornada.html">01</a>
+    <a href="02-detalhes.html">02</a>
+    <a href="03-investimento.html">03</a>
+    <a href="04-roadmap.html" class="current">04</a>
+    <a class="tn-arrow" href="03-investimento.html" title="pagina anterior" aria-label="pagina anterior">‹</a>
+    <a class="tn-arrow" href="index.html" title="voltar para a home" aria-label="voltar para a home">›</a>
+  </nav>
+</header>
+
+<div id="stage" data-screen-label="P4 Roadmap v4">
+
+  <div class="secnum">
+    <span class="big">04</span><span class="sufcol"><span class="suffix">_roadmap</span><span class="subsuf">cronograma & investimento</span></span>
+  </div>
+
+  <div class="tl-wrap">
+  <div class="timeline">
+    <div class="phase-spacer"></div>
+    <div class="phase p1">APROVAÇÃO</div>
+    <div class="phase p2">PREPARAÇÃO</div>
+    <div class="phase p3">EXECUÇÃO PLENA</div>
+
+    <div class="mh"></div>
+    <div class="mh">jun</div>
+    <div class="mh">jul</div>
+    <div class="mh">ago</div>
+    <div class="mh">set</div>
+    <div class="mh">out</div>
+    <div class="mh">nov</div>
+    <div class="mh">dez</div>
+
+    <div class="rowlabel">
+      <div class="rname">Básica</div>
+      <div class="rtier">TIERS 1, 2, 3 + DEMAIS</div>
+    </div>
+    <div class="cell approve">Aprovação<br>de verba</div>
+    <div class="cell prep">Produção do conteúdo</div>
+    <div class="cell start">Execução com todo o time (~3 semanas)</div>
+    <div class="cell run span4">Biblioteca de consulta</div>
+
+    <div class="rowlabel">
+      <div class="rname">Intermediária</div>
+      <div class="rtier">TIERS 1, 2, 3 = 24 PESSOAS</div>
+    </div>
+    <div class="cell prep span2">Polato + Mari fazem os cursos NoCode</div>
+    <div class="cell start">Início para Tiers 1, 2, 3 — Polato administra</div>
+    <div class="cell run span2">Continuação</div>
+    <div class="cell run">Encerramento do ciclo</div>
+
+    <div class="rowlabel">
+      <div class="rname">Avançada</div>
+      <div class="rtier">TIER 1 — COMPOSIÇÃO A DEFINIR</div>
+    </div>
+    <div class="cell idle span3">—</div>
+    <div class="cell start">Início — Polato + Mari + Tier 1</div>
+    <div class="cell run span2">Continuação</div>
+  </div>
+
+  </div><!-- /tl-wrap -->
+
+  <div class="cf-wrap">
+  <div class="cashflow">
+    <div class="cf-head">DESEMBOLSO — QUANDO O DINHEIRO SAI DO CAIXA</div>
+
+    <div class="cf-label">À VISTA</div>
+    <div class="cf-cell none">—</div>
+    <div class="cf-cell hot">R$ 60 + R$ 3.497</div>
+    <div class="cf-cell none">—</div>
+    <div class="cf-cell none">—</div>
+    <div class="cf-cell none">—</div>
+    <div class="cf-cell none">—</div>
+    <div class="cf-cell none">—</div>
+
+    <div class="cf-label">PARCELADO</div>
+    <div class="cf-cell none">—</div>
+    <div class="cf-cell pay">R$ 60 + R$ 325,69</div>
+    <div class="cf-cell">R$ 325,69</div>
+    <div class="cf-cell">R$ 325,69</div>
+    <div class="cf-cell">R$ 325,69</div>
+    <div class="cf-cell">R$ 325,69</div>
+    <div class="cf-cell">R$ 325,69</div>
+
+    <div class="cf-cont">→ segue em 2027 (jan–jun): <strong>mais 6× R$ 325,69</strong></div>
+  </div>
+
+  </div><!-- /cf-wrap -->
+
+  <div class="totais">
+    <div class="tot">
+      <div class="tlabel">Investimento em junho</div>
+      <div class="tcalc">mês de aprovação de verba</div>
+      <div class="tval dash">— sem custo</div>
+    </div>
+    <div class="tot">
+      <div class="tlabel">Julho–agosto</div>
+      <div class="tcalc">produção da Básica + início da assinatura NoCode</div>
+      <div class="tval">≈ R$ 60 <span style="font-size: 22px; color: #555555;">+ assinatura NoCode</span></div>
+    </div>
+    <div class="tot">
+      <div class="tlabel">Investimento total do programa</div>
+      <div class="proj-pair">
+        <div>
+          <div class="tval neon">≈ R$ 3.557</div>
+          <div class="tsub">à vista — R$ 60 + R$ 3.497,00 (NoCode pago em julho)</div>
+        </div>
+        <div>
+          <div class="alt">≈ R$ 3.968</div>
+          <div class="tsub">parcelado — R$ 60 + 12× R$ 325,69</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cash2026"><span class="lbl">DESEMBOLSO EM 2026</span> à vista <strong>R$ 3.557</strong> (tudo em julho) · parcelado <strong>≈ R$ 2.014</strong> (R$ 60 + 6× R$ 325,69) — as 6 parcelas restantes (≈ R$ 1.954) caem em 2027. O total ≈ R$ 3.968 é o contrato de 12 meses.</div>
+
+  <div class="footnote">
+    Cronograma com ritmo respirável: Polato + Mari têm julho–agosto para absorver os cursos NoCode antes de administrar para os times em setembro.
+    O acesso NoCode é de 12 meses (jul/26–jun/27) — no parcelado, 6 parcelas caem em 2026 e 6 em 2027. Estimativa de planejamento — não número fechado.
+  </div>
+
+  <div class="corner-logo">ℓiⱴε</div>
+</div>
+
+<script>
+  function fit() {
+    var st = document.getElementById('stage');
+    if (window.innerWidth > 880) {
+      var scale = window.innerWidth / 1920;     // preenche 100% da largura — sem barras laterais
+      st.style.transformOrigin = 'top left';
+      st.style.transform = 'scale(' + scale + ')';
+      st.style.marginBottom = (1080 * (scale - 1)) + 'px';  // colapsa a altura extra do box nao-escalado
+    } else {
+      st.style.transform = '';
+      st.style.marginBottom = '';
+    }
+  }
+  window.addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

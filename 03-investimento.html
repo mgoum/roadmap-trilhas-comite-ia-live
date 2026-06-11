@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03_investimento — Quanto custa</title>
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --neon: #f2ff00;
+    --gray-line: #E5E5E5;
+    --gray-text: #9CA3AF;
+  }
+  html { background: #ffffff; }
+  body { margin: 0; background: #ffffff; overflow-x: hidden; padding-top: 58px; }
+  #stage {
+    width: 1920px; height: 1080px;
+    background: #ffffff;
+    position: relative;
+    transform-origin: top left;
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .serif { font-family: "Times New Roman", Times, serif; }
+
+  .corner-header {
+    position: absolute; top: 44px; right: 80px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 26px; white-space: nowrap;
+  }
+  .corner-logo {
+    position: absolute; left: 80px; bottom: 40px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 44px; line-height: 1;
+  }
+
+  .secnum {
+    position: absolute; top: 24px; left: 80px;
+    display: flex; align-items: baseline;
+  }
+  .secnum .big {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 200px; line-height: 0.9;
+    color: var(--neon);
+    letter-spacing: -0.02em;
+  }
+  .secnum .suffix {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 48px; margin-left: 6px;
+  }
+
+  .pagetitle {
+    position: absolute; top: 110px; left: 900px; width: 680px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 42px; line-height: 1.35;
+  }
+  .pagetitle mark {
+    background: var(--neon);
+    padding: 2px 10px;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+
+  .cols {
+    position: absolute; top: 250px; left: 80px; right: 80px; bottom: 240px;
+    display: grid; grid-template-columns: 0.72fr 1.28fr; gap: 64px;
+  }
+
+  .col { display: flex; flex-direction: column; }
+
+  .trailname {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 38px; line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .origin {
+    align-self: flex-start;
+    font-size: 13px; letter-spacing: 0.1em; font-weight: 500;
+    padding: 6px 12px;
+    margin-bottom: 24px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .origin.own { background: var(--neon); }
+  .origin.ext { border: 1px solid var(--ink); }
+
+  .single-card {
+    border: 1px solid var(--gray-line);
+    padding: 26px 28px;
+    display: flex; flex-direction: column; flex: 1;
+  }
+  .formula {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 23px; line-height: 1.5;
+  }
+  .formula .unit { display: block; }
+  .formula .calc { display: block; color: #555555; }
+  .note {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 18px; color: #6b6b6b;
+    margin-top: 12px; line-height: 1.4;
+  }
+  .uniq {
+    margin: 18px 0;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 25px; line-height: 1.5;
+  }
+  .uniq mark {
+    background: var(--neon);
+    padding: 2px 10px;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  .why {
+    font-size: 15px; line-height: 1.55; color: #555555;
+    border-top: 1px solid var(--gray-line);
+    padding-top: 14px; margin-top: 16px;
+  }
+  .total { margin-top: auto; padding-top: 20px; display: flex; flex-direction: column; }
+  .total .tval {
+    align-self: flex-start;
+    background: var(--neon);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 33px; line-height: 1.2;
+    padding: 4px 14px;
+    white-space: nowrap;
+  }
+  .total .tunit { font-size: 16px; color: #6b6b6b; margin-top: 8px; }
+  .total .tunit.strong { font-size: 19px; color: var(--ink); }
+
+  /* nocode combined block */
+  .scenarios { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .scenario {
+    border: 1px solid var(--gray-line);
+    padding: 24px 26px;
+    display: flex; flex-direction: column;
+  }
+  .scenario .sname {
+    font-size: 14px; letter-spacing: 0.16em; font-weight: 500;
+    margin-bottom: 14px;
+  }
+  .scenario .formula { font-size: 22px; }
+  .scenario .total { padding-top: 16px; }
+
+  .benefits {
+    margin-top: 24px;
+    border-top: 1px solid var(--gray-line);
+    padding-top: 16px;
+  }
+  .benefits .blabel {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 18px; color: #6b6b6b;
+    margin-bottom: 10px;
+  }
+  .benefits ul {
+    margin: 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 7px;
+    max-width: 560px;
+  }
+  .benefits li {
+    font-size: 15px; line-height: 1.4; color: #444444;
+    display: grid; grid-template-columns: 14px 1fr; gap: 8px;
+  }
+  .benefits li::before {
+    content: "—";
+    color: var(--gray-text);
+  }
+
+  .editorial {
+    position: absolute; left: 80px; right: 80px; bottom: 112px;
+    border-top: 1px solid var(--ink);
+    padding-top: 26px;
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 22px; line-height: 1.5; color: var(--ink);
+    white-space: nowrap;
+  }
+  .editorial mark {
+    background: var(--neon); font-style: italic;
+    padding: 1px 8px;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+
+  /* ===== MOBILE — reflui em coluna unica ===== */
+  @media (max-width: 880px) {
+    html, body { height: auto; overflow-x: hidden; overflow-y: auto; background: #fff; }
+    #stage {
+      position: static !important;
+      width: 100% !important; height: auto !important;
+      transform: none !important;
+      padding: 28px 20px 48px; box-sizing: border-box;
+    }
+    .corner-header { position: static; text-align: right; font-size: 15px; }
+    .corner-logo { position: static; margin-top: 40px; font-size: 36px; }
+    .secnum { position: static; margin-bottom: 6px; }
+    .secnum .big { font-size: 92px; }
+    .secnum .suffix { font-size: 28px; }
+    .pagetitle { position: static; width: auto; font-size: clamp(24px, 6vw, 30px); margin: 4px 0 22px; }
+
+    .cols {
+      position: static; left: auto; right: auto; top: auto; bottom: auto;
+      display: block;
+    }
+    .col + .col { margin-top: 40px; }
+    .origin { white-space: normal; }
+    .single-card { padding: 22px 20px; }
+    .scenarios { grid-template-columns: 1fr; gap: 16px; }
+    .scenario { padding: 20px; }
+    .trailname { font-size: 30px; }
+    .formula { font-size: 19px; }
+    .uniq { font-size: 21px; }
+    .why { font-size: 14px; }
+    .total .tval { font-size: 28px; }
+
+    .editorial {
+      position: static; left: auto; right: auto; bottom: auto;
+      margin-top: 40px; white-space: normal; font-size: clamp(17px, 4.4vw, 20px);
+    }
+  }
+
+  /* ===== BARRA DE NAVEGACAO FIXA (mesmo espirito do index) ===== */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 15px clamp(20px, 4vw, 48px);
+    background: #ffffff; border-bottom: 1px solid var(--gray-line);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .topnav a { text-decoration: none; color: var(--ink); }
+  .tn-brand {
+    font-family: "Times New Roman", Times, serif;
+    font-size: clamp(18px, 2.1vw, 24px); white-space: nowrap;
+  }
+  .tn-links { display: flex; align-items: baseline; gap: clamp(12px, 1.6vw, 20px); }
+  .tn-links a {
+    font-family: "Times New Roman", Times, serif; font-style: italic;
+    font-size: clamp(16px, 2vw, 19px); color: var(--ink);
+    transition: background .15s ease;
+  }
+  .tn-links a:hover { background: var(--neon); }
+  .tn-links a.current { background: var(--neon); padding: 0 8px; }
+  .tn-arrow { font-size: 22px; line-height: 1; }
+  .tn-arrow.disabled { color: var(--gray-line); pointer-events: none; }
+  @media (max-width: 880px) {
+    .topnav { padding: 11px 18px; }
+    body { padding-top: 52px; }
+  }
+</style>
+</head>
+<body>
+<header class="topnav">
+  <a class="tn-brand" href="index.html">ℓiⱴε the agency</a>
+  <nav class="tn-links">
+    <a href="01-jornada.html">01</a>
+    <a href="02-detalhes.html">02</a>
+    <a href="03-investimento.html" class="current">03</a>
+    <a href="04-roadmap.html">04</a>
+    <a class="tn-arrow" href="02-detalhes.html" title="pagina anterior" aria-label="pagina anterior">‹</a>
+    <a class="tn-arrow" href="04-roadmap.html" title="proxima pagina" aria-label="proxima pagina">›</a>
+  </nav>
+</header>
+
+<div id="stage" data-screen-label="P3 Investimento v4">
+
+  <div class="secnum">
+    <span class="big">03</span><span class="suffix">_investimento</span>
+  </div>
+
+  <div class="cols">
+
+    <!-- BÁSICA -->
+    <div class="col">
+      <div class="trailname">Trilha Básica</div>
+      <div class="origin own">PRODUZIDO PELO COMITÊ DE IA LIVE</div>
+      <div class="single-card">
+        <div class="formula">
+          <span class="unit">ElevenLabs — ferramenta de IA para áudio dos módulos</span>
+        </div>
+        <div class="note">+ Claude já contratado — custo coberto.</div>
+        <div class="uniq"><mark>1 mês de assinatura</mark> (renovável por +1 se a produção exigir). Depois da produção, a Básica vira biblioteca — sem custo recorrente.</div>
+        <div class="why">Permite curso autoinstrucional, sem necessidade de Polato e Mari fazerem repetidas sessões ao vivo — a plataforma interna entrega o conteúdo e emite certificação ao concluir.</div>
+        <div class="total">
+          <div class="tval">≈ R$ 60</div>
+          <div class="tunit">total estimado — 1 mês (renovável por +1)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERMEDIÁRIA + AVANÇADA -->
+    <div class="col">
+      <div class="trailname">Intermediária + Avançada</div>
+      <div class="origin ext">1 ACESSO NOCODE STARTUP — ATENDE INTERMEDIÁRIA + AVANÇADA</div>
+      <div class="scenarios">
+        <div class="scenario">
+          <div class="sname">À VISTA</div>
+          <div class="formula">
+            <span class="unit">1 acesso × 1 assinatura anual</span>
+          </div>
+          <div class="total">
+            <div class="tval">R$ 3.497,00</div>
+            <div class="tunit">total — assinatura anual</div>
+          </div>
+        </div>
+        <div class="scenario">
+          <div class="sname">PARCELADO</div>
+          <div class="formula">
+            <span class="unit">1 acesso × 1 assinatura anual</span>
+          </div>
+          <div class="total">
+            <div class="tval">12× R$ 325,69</div>
+            <div class="tunit strong">total parcelado: R$ 3.908,28</div>
+          </div>
+        </div>
+      </div>
+      <div class="benefits">
+        <div class="blabel">Assinatura inclui</div>
+        <ul>
+          <li>Acesso a todos os cursos e formações da plataforma</li>
+          <li>Templates prontos</li>
+          <li>Comunidade e networking</li>
+          <li>Masterclass e plantões de dúvida ao vivo</li>
+          <li>Acesso NoCode Match — hub de profissionais</li>
+          <li>12 meses de acesso + atualizações</li>
+          <li>Descontos em ferramentas</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="editorial"><mark>Uma única assinatura serve as duas trilhas</mark> — Polato administra o conteúdo da Intermediária para os times; Polato e Mari acessam a Avançada diretamente na plataforma.</div>
+
+  <div class="corner-logo">ℓiⱴε</div>
+</div>
+
+<script>
+  function fit() {
+    var st = document.getElementById('stage');
+    if (window.innerWidth > 880) {
+      var scale = window.innerWidth / 1920;     // preenche 100% da largura — sem barras laterais
+      st.style.transformOrigin = 'top left';
+      st.style.transform = 'scale(' + scale + ')';
+      st.style.marginBottom = (1080 * (scale - 1)) + 'px';  // colapsa a altura extra do box nao-escalado
+    } else {
+      st.style.transform = '';
+      st.style.marginBottom = '';
+    }
+  }
+  window.addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+/* ============================================================
+   ℓiⱴε the agency — estilo base da home (index.html)
+   Paleta: preto / branco / amarelo neon. Times New Roman (serif)
+   para títulos e logo; Helvetica para corpo.
+   ============================================================ */
+
+:root {
+  --ink: #0a0a0a;
+  --neon: #f2ff00;
+  --gray-line: #E5E5E5;
+  --gray-text: #9CA3AF;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+mark {
+  background: var(--neon);
+  color: var(--ink);
+  padding: 2px 8px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* links sempre pretos por padrao (guia Live: preto / branco / neon) */
+a { color: var(--ink); text-decoration: none; }
+
+/* ---------- Header ---------- */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(18px, 3vw, 28px) clamp(20px, 5vw, 80px);
+  border-bottom: 1px solid var(--gray-line);
+}
+.brand {
+  font-family: "Times New Roman", Times, serif;
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-nav {
+  display: flex;
+  gap: clamp(12px, 2vw, 26px);
+}
+.site-nav a {
+  font-family: "Times New Roman", Times, serif;
+  font-style: italic;
+  font-size: clamp(15px, 2vw, 20px);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background .15s ease;
+}
+.site-nav a:hover,
+.site-nav a:focus-visible { background: var(--neon); }
+
+/* ---------- Container principal ---------- */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 80px) clamp(40px, 8vh, 90px);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  font-family: "Times New Roman", Times, serif;
+  font-size: clamp(32px, 5vw, 44px);
+  line-height: 1;
+  margin-top: clamp(56px, 12vh, 120px);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 620px) {
+  .site-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}

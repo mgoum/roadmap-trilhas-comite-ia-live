@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02_detalhes — O que cada trilha entrega</title>
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --neon: #f2ff00;
+    --gray-line: #E5E5E5;
+    --gray-text: #9CA3AF;
+  }
+  html { background: #ffffff; }
+  body { margin: 0; background: #ffffff; overflow-x: hidden; padding-top: 58px; }
+  #stage {
+    width: 1920px; height: 1080px;
+    background: #ffffff;
+    position: relative;
+    transform-origin: top left;
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .serif { font-family: "Times New Roman", Times, serif; }
+
+  .corner-header {
+    position: absolute; top: 44px; right: 80px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 26px; white-space: nowrap;
+  }
+  .corner-logo {
+    position: absolute; left: 80px; bottom: 40px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 44px; line-height: 1;
+  }
+
+  .secnum {
+    position: absolute; top: 24px; left: 80px;
+    display: flex; align-items: baseline;
+  }
+  .secnum .big {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 200px; line-height: 0.9;
+    color: var(--neon);
+    letter-spacing: -0.02em;
+  }
+  .secnum .suffix {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 48px; margin-left: 6px;
+  }
+
+  .pagetitle {
+    position: absolute; top: 110px; left: 800px; width: 760px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 42px; line-height: 1.35;
+  }
+  .pagetitle mark {
+    background: var(--neon);
+    padding: 2px 10px;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+
+  /* grade comum — as três colunas compartilham as mesmas linhas-base:
+     bridge / origem / título / conteúdo / formato / certificado */
+  .gridwrap {
+    position: absolute; top: 228px; left: 80px; right: 80px; bottom: 132px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 32px 70px auto 1fr auto auto;
+    column-gap: 56px;
+    row-gap: 8px;
+  }
+  .c1 { grid-column: 1; }
+  .c2 { grid-column: 2; }
+  .c3 { grid-column: 3; }
+  .r-origin { grid-row: 2; }
+  .r-head { grid-row: 3; }
+  .r-content { grid-row: 4; }
+  .r-formato { grid-row: 5; }
+  .r-cert { grid-row: 6; }
+
+  /* bracket connecting cols 2–3 (same NoCode source) */
+  .nocode-bridge {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    position: relative;
+  }
+  .nocode-bridge .bar {
+    position: absolute; left: 0; right: 0; top: 50%;
+    border-top: 1px solid var(--ink);
+  }
+  .nocode-bridge .tick {
+    position: absolute; top: 50%; width: 1px; height: 14px;
+    background: var(--ink);
+  }
+  .nocode-bridge .tick.l { left: 0; }
+  .nocode-bridge .tick.r { right: 0; }
+  .nocode-bridge .blabel {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    background: #ffffff;
+    padding: 0 22px;
+    font-size: 15px; letter-spacing: 0.16em; font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .origin-block {
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 0 18px; box-sizing: border-box;
+  }
+  .origin-block.own {
+    background: var(--neon);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 31px;
+  }
+  .origin-block.ext {
+    border: 1px solid var(--ink);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 21px;
+    line-height: 1.3;
+  }
+
+  .head { display: flex; flex-direction: column; gap: 5px; }
+  .trailname {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 38px; line-height: 1;
+  }
+  .model-tag {
+    font-size: 13px; letter-spacing: 0.12em; font-weight: 500; color: #6b6b6b;
+  }
+
+  .content { display: flex; flex-direction: column; margin-top: 18px; }
+  .label {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 20px; color: #6b6b6b;
+    margin-bottom: 10px;
+  }
+
+  .content-list { display: flex; flex-direction: column; }
+  .content-list .item {
+    display: grid; grid-template-columns: 28px 1fr; gap: 0 13px;
+    align-items: baseline;
+    padding: 6px 0;
+    border-top: 1px solid var(--gray-line);
+    font-size: 16px; line-height: 1.35;
+  }
+  .content-list .item:first-of-type { border-top: none; padding-top: 0; }
+  .content-list.compact .item {
+    padding: 4px 0;
+    font-size: 15px; line-height: 1.3;
+  }
+  .content-list .num {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 19px; color: var(--gray-text);
+    text-align: right;
+  }
+  .content-list.compact .num { font-size: 17px; }
+  .content-list .item.major span:last-child {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 16px;
+  }
+  .content-list .sublabel {
+    font-size: 13px; letter-spacing: 0.16em; font-weight: 500; color: var(--ink);
+    padding: 14px 0 6px;
+    border-top: 1px solid var(--ink);
+    margin-top: 14px;
+  }
+  .content-list .sublabel.first { border-top: none; margin-top: 0; padding-top: 0; }
+  .content-list .more {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 15px; color: var(--gray-text);
+    padding-top: 10px;
+  }
+
+  .editorial-fill {
+    margin-top: 18px;
+    border-top: 1px solid var(--gray-line);
+    padding-top: 18px;
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 17px; line-height: 1.45; color: #444444;
+  }
+
+  .meta.format {
+    border-top: 1px solid var(--ink);
+    padding-top: 10px;
+  }
+  .meta .mlabel {
+    font-family: "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 18px; color: #6b6b6b;
+    margin-bottom: 4px;
+  }
+  .meta .mtext { font-size: 15px; line-height: 1.42; }
+
+  .cert {
+    border: 1px solid var(--ink);
+    padding: 10px 16px;
+    display: flex; flex-direction: column; gap: 4px;
+    box-sizing: border-box;
+  }
+  .cert .clabel {
+    font-size: 13px; letter-spacing: 0.16em; font-weight: 500;
+  }
+  .cert .ctext {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 19px; line-height: 1.3;
+  }
+  .cert .cnote {
+    font-size: 13px; line-height: 1.45; color: #555555;
+    border-top: 1px solid var(--gray-line);
+    padding-top: 8px; margin-top: 4px;
+  }
+  .cert .cnote strong { font-weight: 600; color: var(--ink); }
+
+  /* ===== MOBILE — reflui em coluna unica, agrupado por trilha ===== */
+  @media (max-width: 880px) {
+    html, body { height: auto; overflow-x: hidden; overflow-y: auto; background: #fff; }
+    #stage {
+      position: static !important;
+      width: 100% !important; height: auto !important;
+      transform: none !important;
+      padding: 28px 20px 48px; box-sizing: border-box;
+    }
+    .corner-header { position: static; text-align: right; font-size: 15px; }
+    .corner-logo { position: static; margin-top: 40px; font-size: 36px; }
+    .secnum { position: static; margin-bottom: 6px; }
+    .secnum .big { font-size: 92px; }
+    .secnum .suffix { font-size: 28px; }
+    .pagetitle { position: static; width: auto; font-size: clamp(24px, 6vw, 30px); margin: 4px 0 22px; }
+
+    .gridwrap {
+      position: static; left: auto; right: auto; top: auto; bottom: auto;
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .gridwrap > div { width: 100%; }
+    .nocode-bridge { display: none; }
+
+    /* agrupa por trilha: titulo > selo > conteudo > formato > certificado */
+    .c1.r-head    { order: 1; } .c1.r-origin { order: 2; } .c1.r-content { order: 3; }
+    .c1.r-formato { order: 4; } .c1.r-cert   { order: 5; }
+    .c2.r-head    { order: 11; } .c2.r-origin { order: 12; } .c2.r-content { order: 13; }
+    .c2.r-formato { order: 14; } .c2.r-cert   { order: 15; }
+    .c3.r-head    { order: 21; } .c3.r-origin { order: 22; } .c3.r-content { order: 23; }
+    .c3.r-formato { order: 24; } .c3.r-cert   { order: 25; }
+
+    .r-head { margin-top: 36px; padding-top: 22px; border-top: 2px solid var(--ink); }
+    .c1.r-head { margin-top: 8px; border-top: none; padding-top: 0; }
+    .trailname { font-size: 30px; }
+    .r-origin { margin-top: 12px; padding: 12px 16px; min-height: 0; }
+    .origin-block.own, .origin-block.ext { font-size: 15px; }
+    .content { margin-top: 14px; }
+    .editorial-fill { font-size: 15px; margin-top: 14px; }
+    .meta.format { margin-top: 14px; }
+    .cert { margin-top: 14px; }
+  }
+
+  /* ===== BARRA DE NAVEGACAO FIXA (mesmo espirito do index) ===== */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 15px clamp(20px, 4vw, 48px);
+    background: #ffffff; border-bottom: 1px solid var(--gray-line);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .topnav a { text-decoration: none; color: var(--ink); }
+  .tn-brand {
+    font-family: "Times New Roman", Times, serif;
+    font-size: clamp(18px, 2.1vw, 24px); white-space: nowrap;
+  }
+  .tn-links { display: flex; align-items: baseline; gap: clamp(12px, 1.6vw, 20px); }
+  .tn-links a {
+    font-family: "Times New Roman", Times, serif; font-style: italic;
+    font-size: clamp(16px, 2vw, 19px); color: var(--ink);
+    transition: background .15s ease;
+  }
+  .tn-links a:hover { background: var(--neon); }
+  .tn-links a.current { background: var(--neon); padding: 0 8px; }
+  .tn-arrow { font-size: 22px; line-height: 1; }
+  .tn-arrow.disabled { color: var(--gray-line); pointer-events: none; }
+  @media (max-width: 880px) {
+    .topnav { padding: 11px 18px; }
+    body { padding-top: 52px; }
+  }
+</style>
+</head>
+<body>
+<header class="topnav">
+  <a class="tn-brand" href="index.html">ℓiⱴε the agency</a>
+  <nav class="tn-links">
+    <a href="01-jornada.html">01</a>
+    <a href="02-detalhes.html" class="current">02</a>
+    <a href="03-investimento.html">03</a>
+    <a href="04-roadmap.html">04</a>
+    <a class="tn-arrow" href="01-jornada.html" title="pagina anterior" aria-label="pagina anterior">‹</a>
+    <a class="tn-arrow" href="03-investimento.html" title="proxima pagina" aria-label="proxima pagina">›</a>
+  </nav>
+</header>
+
+<div id="stage" data-screen-label="P2 Detalhes v4">
+
+  <div class="secnum">
+    <span class="big">02</span><span class="suffix">_detalhes</span>
+  </div>
+
+  <div class="pagetitle">O que cada trilha <mark>entrega de fato.</mark></div>
+
+  <div class="gridwrap">
+
+    <div class="nocode-bridge">
+      <div class="bar"></div>
+      <div class="tick l"></div>
+      <div class="tick r"></div>
+      <div class="blabel">POWERED BY NOCODE STARTUP</div>
+    </div>
+
+    <!-- linha: selo de origem -->
+    <div class="origin-block own c1 r-origin">PRODUZIDO PELA LIVE</div>
+    <div class="origin-block ext c2 r-origin">ADMINISTRADO POR LUCAS POLATO<br>— CONTEÚDO NOCODE STARTUP —</div>
+    <div class="origin-block ext c3 r-origin">ASSINATURA NOCODE STARTUP<br>— ACESSO DIRETO —</div>
+
+    <!-- linha: título + subtítulo -->
+    <div class="head c1 r-head">
+      <div class="trailname">Trilha Básica</div>
+      <div class="model-tag">CONTEÚDO PRÓPRIO</div>
+    </div>
+    <div class="head c2 r-head">
+      <div class="trailname">Trilha Intermediária</div>
+      <div class="model-tag">POLATO REPLICA O CONHECIMENTO</div>
+    </div>
+    <div class="head c3 r-head">
+      <div class="trailname">Trilha Avançada</div>
+      <div class="model-tag">ACESSO DIRETO À PLATAFORMA</div>
+    </div>
+
+    <!-- linha: conteúdo -->
+    <div class="content c1 r-content">
+      <div class="label">Conteúdo — 7 módulos próprios</div>
+      <div class="content-list compact">
+        <div class="item"><span class="num">0</span><span>Dicionário de IA</span></div>
+        <div class="item"><span class="num">1</span><span>O que é IA</span></div>
+        <div class="item"><span class="num">2</span><span>Panorama de ferramentas</span></div>
+        <div class="item"><span class="num">3</span><span>Como pedir o que você quer (prompt)</span></div>
+        <div class="item"><span class="num">4</span><span>Sua primeira semana usando IA</span></div>
+        <div class="item"><span class="num">5</span><span>IA para criar — copy, imagem, apresentação</span></div>
+        <div class="item"><span class="num">6</span><span>Cuidados essenciais — LGPD, direitos, alucinação</span></div>
+      </div>
+    </div>
+    <div class="content c2 r-content">
+      <div class="label">Conteúdo — 2 cursos da NoCode Startup</div>
+      <div class="content-list">
+        <div class="sublabel first">FORMAÇÕES</div>
+        <div class="item major"><span class="num">1</span><span>Formação Gestor de Agentes de IA</span></div>
+        <div class="sublabel">CURSOS</div>
+        <div class="item major"><span class="num">1</span><span>Curso n8n</span></div>
+      </div>
+      <div class="editorial-fill">Polato adapta o conteúdo NoCode ao contexto da Live — exemplos reais de campanhas, cases internos e ferramentas do dia a dia da agência. É o que faz a Intermediária existir como trilha própria.</div>
+    </div>
+    <div class="content c3 r-content">
+      <div class="label">Conteúdo</div>
+      <div class="content-list">
+        <div class="sublabel first">FORMAÇÕES</div>
+        <div class="item major"><span class="num">1</span><span>Formação Claude Code</span></div>
+        <div class="item major"><span class="num">2</span><span>Formação OpenClaw</span></div>
+        <div class="sublabel">CURSOS</div>
+        <div class="item"><span class="num">1</span><span>Curso Cursor</span></div>
+        <div class="item"><span class="num">2</span><span>Curso Supabase</span></div>
+        <div class="more">+ outros cursos da plataforma</div>
+      </div>
+    </div>
+
+    <!-- linha: formato (mesma linha-base nas três colunas) -->
+    <div class="meta format c1 r-formato">
+      <div class="mlabel">Formato</div>
+      <div class="mtext">Curso autoinstrucional desenvolvido pela Live, com módulos em vídeo/áudio gerados via ferramenta de IA — sem necessidade de sessões repetidas ao vivo. Plataforma interna emite certificação automática ao concluir.</div>
+    </div>
+    <div class="meta format c2 r-formato">
+      <div class="mlabel">Formato</div>
+      <div class="mtext">Polato e Mari fazem os cursos na NoCode Startup; Polato administra o conteúdo para os times em sessões em grupo + materiais adaptados ao contexto da agência.</div>
+    </div>
+    <div class="meta format c3 r-formato">
+      <div class="mlabel">Formato</div>
+      <div class="mtext">Acesso direto à plataforma NoCode Startup (assinatura anual) + 1 sessão semanal ou quinzenal em grupo entre os participantes.</div>
+    </div>
+
+    <!-- linha: certificado (mesma linha-base nas três colunas) -->
+    <div class="cert c1 r-cert">
+      <div class="clabel">CERTIFICADO</div>
+      <div class="ctext">Próprio da Live — emitido automaticamente ao concluir.</div>
+    </div>
+    <div class="cert c2 r-cert">
+      <div class="clabel">CERTIFICADO</div>
+      <div class="ctext">Reconhecimento interno da Live <em>(formato a definir)</em>.</div>
+    </div>
+    <div class="cert c3 r-cert">
+      <div class="clabel">CERTIFICADO</div>
+      <div class="ctext">NoCode Startup, por formação/curso concluído.</div>
+      <div class="cnote"><strong>Atenção:</strong> com 1 assinatura é possível gerar apenas 1 certificado NoCode, no nome da pessoa/email registrado.</div>
+    </div>
+
+  </div>
+
+  <div class="corner-logo">ℓiⱴε</div>
+</div>
+
+<script>
+  function fit() {
+    var st = document.getElementById('stage');
+    if (window.innerWidth > 880) {
+      var scale = window.innerWidth / 1920;     // preenche 100% da largura — sem barras laterais
+      st.style.transformOrigin = 'top left';
+      st.style.transform = 'scale(' + scale + ')';
+      st.style.marginBottom = (1080 * (scale - 1)) + 'px';  // colapsa a altura extra do box nao-escalado
+    } else {
+      st.style.transform = '';
+      st.style.marginBottom = '';
+    }
+  }
+  window.addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>
